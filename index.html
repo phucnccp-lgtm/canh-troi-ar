@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Canh Trời AR</title>
-<meta name="claude:search" content="Game bắn vật thể bay cho điện thoại, kiểu thực tế tăng cường (AR). Drone, UFO, chim và dơi 3D bay về phía người chơi trên nền camera hoặc bầu trời mô phỏng; dùng joystick để ngắm, nút bắn để ghi điểm. AR arcade shooter with a joystick, waves, combo and high score.">
+<meta name="claude:search" content="Game bắn vật thể bay cho điện thoại, kiểu thực tế tăng cường (AR). Máy bay chiến đấu, trực thăng, drone, UFO, chim và dơi 3D bay về phía người chơi trên nền camera hoặc bầu trời mô phỏng; dùng joystick để ngắm, nút bắn để ghi điểm. AR arcade shooter with a joystick, waves, combo and high score.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
 <style>
@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </div>
 <section class="panel" id="start">
   <h1>Canh Trời AR</h1>
-  <p>Drone, đĩa bay, chim và dơi đang lao về phía bạn. Cần trái để ngắm, giữ nút đỏ để bắn. Đừng để chúng chạm tới màn hình.</p>
+  <p>Máy bay chiến đấu, trực thăng, drone, đĩa bay, chim và dơi đang lao về phía bạn. Cần trái để ngắm, giữ nút đỏ để bắn. Đừng để chúng chạm tới màn hình.</p>
   <div class="row"><button class="btn" id="goCam">Chơi với camera</button><button class="btn alt" id="goSim">Chơi với bầu trời mô phỏng</button></div>
   <p class="note" id="info">Hình camera chỉ hiển thị trên máy, không được ghi hay gửi đi. Hãy chú ý xung quanh khi chơi.</p>
 </section>
@@ -161,7 +161,44 @@ function bat(){
   const w=flap(o,g.tw1,g.tw2,mat.memb,.07);w.forEach(([p,q])=>{const b=G(g.bone,mat.furL,0,.045,.13,p);b.scale.x=.63;b.rotation.y=-.24;[[.75,.42],[.5,.85],[.38,1.6]].forEach(([l,a])=>{const f=G(g.bone,mat.furL,0,.03,.27,q);f.scale.x=l;f.rotation.y=a})});
   o.scale.setScalar(1.35);
   return{o,anim(t,dead){const f=Math.sin(t*15);w.forEach(([p,q,s])=>{p.rotation.z=s*f*.62;q.rotation.z=Math.sin(t*15-1)*.55});if(!dead){o.position.y=-f*.07;o.rotation.z=Math.sin(t*3)*.3}}}}
-const KIND={drone:{f:drone,hp:2,pt:25,v:1,r:1.05,name:'Drone'},ufo:{f:ufo,hp:5,pt:60,v:.75,r:2,name:'Đĩa bay'},bird:{f:bird,hp:1,pt:10,v:1.2,r:.95},bat:{f:bat,hp:1,pt:15,v:1.35,r:.85}};
+// Máy bay chiến đấu và trực thăng (thiết kế chung, không theo mẫu có thật)
+const camo=(a,b,c)=>tex(256,256,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);for(let i=0;i<34;i++){x.fillStyle=i%2?b:c;x.beginPath();const X=rnd(0,w),Y=rnd(0,h);for(let k=0;k<9;k++){const t=k/9*TAU,q=rnd(12,38);x.lineTo(X+Math.cos(t)*q*1.5,Y+Math.sin(t)*q)}x.fill()}x.strokeStyle='rgba(15,20,24,.4)';x.lineWidth=1;for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*32+9);x.lineTo(w,i*32+9);x.moveTo(i*32+5,0);x.lineTo(i*32+5,h);x.stroke()}});
+mat.jet=M(0xffffff,.45,.45,{map:camo('#87929b','#6d7983','#98a3ab'),roughnessMap:scratch});mat.heli=M(0xffffff,.3,.55,{map:camo('#58624a','#434c38','#6a7258'),roughnessMap:scratch});
+mat.canopy=M(0x2a2a1c,.9,.06,{emissive:0x2a1c05,emissiveIntensity:.35});mat.burn=new T.MeshBasicMaterial({color:0xffa040});
+const slab=(pts,d)=>{const q=new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),{depth:d,bevelEnabled:true,bevelThickness:d*.4,bevelSize:d*.4,bevelSegments:1});q.translate(0,0,-d/2);const u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.45,u.getY(i)*.45);return q};
+const zl=(p,n)=>{const q=lathe(p,n);q.rotateX(Math.PI/2);return q};
+g.jbody=zl([[0,-1.75],[.27,-1.7],[.33,-1.1],[.36,-.2],[.33,.7],[.25,1.35],[.14,1.95],[.05,2.35],[0,2.45]],24);g.jbody.scale(1.1,.88,1);
+g.jwing=slab([[.25,.75],[.55,.35],[1.95,-.85],[1.95,-1.2],[.25,-1.05]],.045);g.jwing.rotateX(Math.PI/2);
+g.jtail=slab([[.2,-1.15],[1.05,-1.75],[1.05,-2.02],[.2,-1.85]],.035);g.jtail.rotateX(Math.PI/2);
+g.jfin=slab([[-.95,0],[-1.6,.85],[-1.95,.85],[-1.85,0]],.035);g.jfin.rotateY(-Math.PI/2);
+g.jcan=new T.SphereGeometry(.2,20,12);g.jcan.scale(.95,1.05,2.9);g.jint=new T.BoxGeometry(.26,.32,1.5);g.jhole=new T.BoxGeometry(.2,.25,.02);g.jnoz=new T.CylinderGeometry(.19,.15,.35,20,1,true);g.jnoz.rotateX(Math.PI/2);g.jfire=new T.CircleGeometry(.15,18);
+g.mis=zl([[0,-.5],[.045,-.48],[.045,.38],[0,.52]],10);g.misf=new T.BoxGeometry(.2,.01,.12);
+function jet(){
+  const o=new T.Group();G(g.jbody,mat.jet,0,0,0,o);G(g.jcan,mat.canopy,0,.24,1,o);
+  for(const s of[1,-1]){for(const q of[g.jwing,g.jtail])G(q,mat.jet,0,-.04,0,o).scale.x=s;
+    const f=G(g.jfin,mat.jet,s*.34,.14,0,o);f.rotation.z=-s*.32;G(g.jint,mat.jet,s*.42,-.1,-.15,o);G(g.jhole,mat.dark,s*.42,-.1,.605,o);
+    const n=G(g.jnoz,mat.gun,s*.2,0,-1.82,o);n.rotation.y=Math.PI;G(g.jfire,mat.burn,s*.2,0,-1.8,o).rotation.y=Math.PI;
+    for(const [x,z] of[[1.95,-.85],[1.15,-.35]]){G(g.mis,mat.shell,s*x,x>1.5?-.02:-.19,z,o);G(g.misf,mat.dark,s*x,x>1.5?-.02:-.19,z-.42,o)}
+    G(g.led,s>0?mat.green:mat.red,s*1.97,.03,-1.05,o).scale.setScalar(1.5);
+    const b=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xff8a30,blending:T.AdditiveBlending,transparent:true,opacity:.75,depthWrite:false,fog:false}));b.position.set(s*.2,0,-2.15);b.scale.set(.75,.75,1);o.add(b)}
+  o.scale.setScalar(1.15);const w=rnd(.22,.42)*(Math.random()<.5?1:-1);
+  return{o,anim(t,dead){if(dead)return;o.rotation.z=Math.sin(t*1.3)*.55;o.rotation.y=w+Math.sin(t*.9)*.12;o.rotation.x=.13}}}
+g.hbody=zl([[0,-1],[.2,-.95],[.42,-.55],[.52,0],[.5,.5],[.36,.95],[.16,1.22],[0,1.28]],26);g.hbody.scale(1,1.08,1);
+g.hglass=new T.SphereGeometry(.45,24,16);g.hglass.scale(.98,.86,1.12);g.hboom=zl([[.07,-2.7],[.09,-2.6],[.2,-.9],[.24,-.6]],16);
+g.hfin=slab([[-2.35,0],[-2.75,.75],[-3,.75],[-2.8,-.25],[-2.55,-.25]],.05);g.hfin.rotateY(-Math.PI/2);g.hstab=new T.BoxGeometry(1.1,.035,.24);
+g.heng=zl([[0,-.62],[.17,-.58],[.2,.2],[.15,.45],[.1,.47]],16);g.hmast=new T.CylinderGeometry(.05,.07,.36,12);g.hhub=new T.CylinderGeometry(.13,.15,.1,16);
+g.hdisc=new T.CircleGeometry(2.35,48);g.hblade=new T.BoxGeometry(2.25,.02,.15);g.hblade.translate(1.2,0,0);g.htd=new T.CircleGeometry(.46,24);g.htb=new T.BoxGeometry(.03,.9,.08);
+g.skid=new T.CylinderGeometry(.035,.035,1.9,10);g.skid.rotateX(Math.PI/2);g.strut=new T.CylinderGeometry(.025,.025,.42,8);g.stub=new T.BoxGeometry(2.1,.06,.34);g.pod2=new T.CylinderGeometry(.12,.12,.62,16);g.pod2.rotateX(Math.PI/2);
+function heli(){
+  const o=new T.Group();G(g.hbody,mat.heli,0,0,0,o);G(g.hglass,mat.canopy,0,.13,.72,o);G(g.hboom,mat.heli,0,.12,0,o);G(g.hfin,mat.heli,0,.15,0,o);G(g.hstab,mat.heli,0,.18,-2.2,o);
+  G(new T.BoxGeometry(.035,.62,.05),mat.heli,0,.17,1.17,o).rotation.x=-.62;
+  for(const s of[1,-1]){G(g.heng,mat.dark,s*.24,.52,-.2,o);G(g.skid,mat.dark,s*.48,-.86,.1,o);for(const z of[.55,-.4]){const q=G(g.strut,mat.dark,s*.4,-.66,z,o);q.rotation.z=s*.42}G(g.pod2,mat.dark,s*.92,-.2,.05,o);G(g.led,s>0?mat.green:mat.red,s*1.07,-.06,.05,o).scale.setScalar(1.5)}
+  G(g.stub,mat.heli,0,-.07,0,o);G(g.hmast,mat.steel,0,.72,0,o);const m=new T.Group();m.position.y=.9;o.add(m);G(g.hhub,mat.steel,0,0,0,m);
+  for(let i=0;i<4;i++)G(g.hblade,mat.dark,0,.01,0,m).rotation.y=i*Math.PI/2;const d=G(g.hdisc,mat.rotor,0,.92,0,o);d.rotation.x=-Math.PI/2;
+  const tr=new T.Group();tr.position.set(.1,.72,-2.8);o.add(tr);G(g.htb,mat.dark,0,0,0,tr);G(g.htb,mat.dark,0,0,0,tr).rotation.x=Math.PI/2;const td=G(g.htd,mat.rotor,.1,.72,-2.8,o);td.rotation.y=Math.PI/2;
+  o.scale.setScalar(1.05);const w=rnd(.35,.6)*(Math.random()<.5?1:-1);
+  return{o,anim(t,dead){m.rotation.y=t*(dead?9:27);tr.rotation.x=t*40;if(dead)return;o.rotation.y=w+Math.sin(t*.7)*.2;o.rotation.z=Math.sin(t*1.1)*.13;o.rotation.x=.17+Math.sin(t*.8)*.05}}}
+const KIND={jet:{f:jet,hp:4,pt:80,v:1.75,r:1.75},heli:{f:heli,hp:5,pt:50,v:.85,r:1.65},drone:{f:drone,hp:2,pt:25,v:1,r:1.05,name:'Drone'},ufo:{f:ufo,hp:5,pt:60,v:.75,r:2,name:'Đĩa bay'},bird:{f:bird,hp:1,pt:10,v:1.2,r:.95},bat:{f:bat,hp:1,pt:15,v:1.35,r:.85}};
 // ---------- Súng (thiết kế giả tưởng) ----------
 const gun=new T.Group(),gunIn=new T.Group();gun.add(gunIn);C.add(gun);gun.position.set(0,-.235,-.38);
 {const tube=(r1,r2,l,m,z,y=0,s=28)=>{const e=G(new T.CylinderGeometry(r1,r2,l,s),m,0,y,z,gunIn);e.rotation.x=-Math.PI/2;return e};
@@ -195,10 +232,10 @@ const arrows=[...Array(9)].map(()=>{const a=document.createElement('div');a.clas
 $('hp').innerHTML='<i></i>'.repeat(5);
 function hud(){$('score').textContent=st.score;$('combo').textContent=st.combo>1?'Liên hoàn x'+Math.min(5,st.combo):'';$('lv').textContent='Đợt '+st.lv;$('ammo').textContent=st.rl>0?'Đang nạp':st.am+' / 30';[...$('hp').children].forEach((e,i)=>e.className=i<st.hp?'':'off')}
 let mt;function msg(s){$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,1500)}
-function reset(){foes.forEach(f=>S.remove(f.n));foes=[];st={score:0,hp:5,lv:1,kills:0,shots:0,hits:0,combo:0,ct:0,am:30,rl:0,cd:0,sp:.4,t:0,rec:0};aim.x=0;aim.y=.1;gyro.base=null;hud();msg('Đợt 1')}
+function reset(){foes.forEach(f=>S.remove(f.n));foes=[];st={score:0,hp:5,lv:1,kills:0,shots:0,hits:0,combo:0,ct:0,am:30,rl:0,cd:0,sp:.4,t:0,rec:0,n:0};aim.x=0;aim.y=.1;gyro.base=null;hud();msg('Đợt 1')}
 const fwdYaw=()=>{const f=new T.Vector3(0,0,-1).applyQuaternion(C.quaternion);return Math.atan2(f.x,-f.z)};
 function spawn(){
-  const L=st.lv,p=Math.random(),k=p<.3?'bird':p<.55?'bat':p<(L>1?.84:.95)?'drone':'ufo',K=KIND[k],m=K.f(),n=new T.Group();n.add(m.o);S.add(n);
+  const L=st.lv,p=Math.random(),k=st.n++===1?'heli':st.n===4?'jet':p<.2?'bird':p<.36?'bat':p<.58?'drone':p<.75?'heli':p<.9?'jet':'ufo',K=KIND[k],m=K.f(),n=new T.Group();n.add(m.o);S.add(n);
   const hf=Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect),w=gyro.on?Math.max(hf*1.5,.8):hf*.72;
   foes.push({k,K,m,n,hp:K.hp,az:(gyro.on?fwdYaw():0)+rnd(-w,w),el:rnd(-.02,C.aspect>1?.27:.38),d:rnd(32,42),v:(4.4+L*.55)*K.v,sw:rnd(.03,.1),ph:rnd(0,9),t:rnd(0,9),dead:0})}
 const ray=new T.Vector3(),tmp=new T.Vector3(),tmp2=new T.Vector3();
@@ -214,7 +251,7 @@ function shoot(){
 function kill(f){
   f.dead=.001;f.vy=2;st.combo++;st.ct=2.6;const pt=f.K.pt*Math.min(5,st.combo);st.score+=pt;st.kills++;pop(f.n.position,'+'+pt);
   if(f.k==='bird'||f.k==='bat'){for(let i=0;i<14;i++)puff(f.n.position,{map:f.k==='bird'?featherT:smokeT,c:f.k==='bird'?f.m.tint.getHex():0x5a4a44,z:rnd(.2,.42),asp:f.k==='bird'?.5:1,v:2.4,t:rnd(.8,1.7),g:1.4});tone('sawtooth',f.k==='bird'?1500:3200,f.k==='bird'?500:1800,.18,.12)}
-  else{boom(f.n.position,f.k==='ufo'?2:1);noise(f.k==='ufo'?1.3:.7,1400,50,.9);tone('sine',90,28,.6,.7);buzz(40)}
+  else{boom(f.n.position,f.k==='drone'?1:2);noise(f.k==='drone'?.7:1.3,1400,50,.9);tone('sine',90,28,.6,.7);buzz(40)}
   if(st.kills%12===0){st.lv++;msg('Đợt '+st.lv);if(st.hp<5)st.hp++}}
 function reload(){if(st.rl>0||st.am===30)return;st.rl=1.1;tone('square',300,180,.06,.15);hud()}
 function hurt(f){st.hp--;st.combo=0;S.remove(f.n);foes.splice(foes.indexOf(f),1);$('hurt').style.opacity=1;noise(.4,700,60,.9);buzz([60,40,60]);hud();if(st.hp<1)end()}
@@ -232,10 +269,12 @@ function step(dt){
   if(st.ct>0&&(st.ct-=dt)<=0){st.combo=0;hud()}
   st.sp-=dt;if(st.sp<=0&&foes.filter(f=>!f.dead).length<Math.min(9,3+st.lv)){spawn();st.sp=Math.max(.55,1.9-st.lv*.14)*rnd(.7,1.3)}
   for(const f of[...foes]){f.t+=dt;f.m.anim(f.t,f.dead);
-    if(f.dead){f.dead+=dt;f.vy-=9.8*dt;f.n.position.y+=f.vy*dt;f.n.rotation.x+=dt*3;f.n.rotation.z+=dt*4;if((f.k==='drone'||f.k==='ufo')&&Math.random()<dt*26)puff(f.n.position,{c:0x3c3c3c,z:.9,t:1.1,gr:1.2,a:.7,v:.3});if(f.dead>2.4||f.n.position.y<-14){S.remove(f.n);foes.splice(foes.indexOf(f),1)}continue}
+    if(f.dead){f.dead+=dt;f.vy-=9.8*dt;f.n.position.y+=f.vy*dt;f.n.rotation.x+=dt*3;f.n.rotation.z+=dt*4;if(f.k!=='bird'&&f.k!=='bat'&&Math.random()<dt*26)puff(f.n.position,{c:0x3c3c3c,z:.9,t:1.1,gr:1.2,a:.7,v:.3});if(f.dead>2.4||f.n.position.y<-14){S.remove(f.n);foes.splice(foes.indexOf(f),1)}continue}
     f.d-=f.v*dt;const k=clamp(f.d/14,0,1),a=f.az+Math.sin(f.t*1.1+f.ph)*f.sw*k,e=f.el*(.35+.65*k)+Math.sin(f.t*1.7+f.ph)*f.sw*.5*k;
     f.n.position.set(Math.sin(a)*Math.cos(e)*f.d,Math.sin(e)*f.d,-Math.cos(a)*Math.cos(e)*f.d);f.n.lookAt(0,0,0);
-    if(f.d<2.2){hurt(f);if(!run)return}}
+    if(f.k==='jet'){if(!f.w&&f.d<24){f.w=1;noise(1.5,2600,180,.5)}if(Math.random()<dt*22){tmp.set(Math.random()<.5?2.2:-2.2,0,-1.4).applyQuaternion(f.m.o.quaternion);f.n.localToWorld(tmp);puff(tmp,{c:0xffffff,z:.35,t:.9,gr:1.5,a:.35})}}
+    if(f.k==='heli'&&f.d<30&&f.t>(f.w||0)){f.w=f.t+.13;noise(.1,420,70,.34*(1-f.d/34))}
+    if(f.d<(f.k==='jet'||f.k==='heli'?3.2:2.2)){hurt(f);if(!run)return}}
   let ai=0;for(const f of foes){if(f.dead||ai>8)continue;const[x,y]=scr(f.n.position);tmp.copy(f.n.position).applyMatrix4(C.matrixWorldInverse);const back=tmp.z>0;if(!back&&x>0&&x<innerWidth&&y>0&&y<innerHeight)continue;const an=Math.atan2(-tmp.y,tmp.x),e=arrows[ai++];e.style.display='block';e.style.left=innerWidth/2+Math.cos(an)*(innerWidth/2-26)+'px';e.style.top=innerHeight/2+Math.sin(an)*(innerHeight/2-26)+'px';e.style.transform=`rotate(${an}rad)`}
   for(;ai<9;ai++)arrows[ai].style.display='none'}
 const tmpQ=new T.Quaternion(),fz=new T.Vector3(0,0,-1),gd=new T.Vector3();
